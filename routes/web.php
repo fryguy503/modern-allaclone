@@ -3,6 +3,7 @@
 use App\Http\Controllers\AaAbilityController;
 use App\Http\Controllers\DiscoveredItemController;
 use App\Http\Controllers\EncounterController;
+use App\Http\Controllers\ExpeditionJournalController;
 use App\Http\Controllers\FactionController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ItemController;
@@ -34,6 +35,15 @@ Route::prefix('encounters')->name('encounters.')
         Route::get('/', [EncounterController::class, 'index'])->name('index');
         Route::get('/{slug}', [EncounterController::class, 'show'])->name('show')
             ->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*');
+    });
+
+Route::withoutMiddleware([StartSession::class, ShareErrorsFromSession::class, ValidateCsrfToken::class])
+    ->group(function () {
+        Route::get('/game/expedition-journal', [ExpeditionJournalController::class, 'show'])
+            ->name('expedition-journal.show');
+        Route::get('/api/v1/expeditions/{id}', [ExpeditionJournalController::class, 'catalog'])
+            ->name('expedition-journal.catalog')
+            ->where('id', '[a-z0-9]+(?:-[a-z0-9]+)*');
     });
 
 if (config('everquest.patch_history.enable', true)) {
